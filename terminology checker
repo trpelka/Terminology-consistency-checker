@@ -1,0 +1,49 @@
+# ============================================================
+# TERMINOLOGY CONSISTENCY CHECKER - Colab, free, no installs
+# Checks a translated document against an approved glossary and
+# flags inconsistent or missing term usage.
+# ============================================================
+
+# --- Your glossary: source term -> approved target term ---
+glossary = {
+    "safety valve": "zawor bezpieczenstwa",
+    "pressure gauge": "manometr",
+    "housing": "obudowa",
+}
+
+# --- The translated document to check (paste your real text here) ---
+translated_text = """
+Sprawdz manometr przed uruchomieniem urzadzenia.
+Zawor bezpieczenstwa musi byc regularnie kontrolowany.
+Nie uzywac, jesli obudowa jest uszkodzona.
+Manometr wskazuje cisnienie robocze.
+"""
+
+# --- Original source document (to know which terms SHOULD appear) ---
+source_text = """
+Check the pressure gauge before starting the device.
+The safety valve must be checked regularly.
+Do not use if the housing is damaged.
+The pressure indicator shows the working pressure.
+"""
+
+print("Terminology check:\n")
+for source_term, approved_target in glossary.items():
+    in_source = source_term.lower() in source_text.lower()
+    in_target = approved_target.lower() in translated_text.lower()
+
+    if in_source and in_target:
+        print(f"OK      '{source_term}' -> '{approved_target}'")
+    elif in_source and not in_target:
+        print(f"MISSING '{source_term}' -> expected '{approved_target}', not found")
+
+print("\nChecking for inconsistent variants:")
+variant_check = {
+    "pressure gauge": ["manometr", "wskaznik cisnienia", "miernik cisnienia"],
+}
+for term, variants in variant_check.items():
+    found = [v for v in variants if v.lower() in translated_text.lower()]
+    if len(found) > 1:
+        print(f"INCONSISTENT '{term}' translated as multiple variants: {found}")
+    elif len(found) == 1:
+        print(f"OK '{term}' consistently translated as '{found[0]}'")
